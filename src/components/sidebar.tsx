@@ -65,15 +65,18 @@ export function Sidebar({ projects }: { projects: SidebarProject[] }) {
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className="fixed top-3 left-3 z-30 rounded-md border border-line bg-card p-2 shadow-sm lg:hidden"
-        aria-label="Open menu"
-      >
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
-      </button>
+      <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-side-line bg-side px-3 lg:hidden">
+        <button
+          onClick={() => setOpen(true)}
+          className="rounded-md p-2 text-side-text transition-colors hover:bg-side-2 hover:text-white"
+          aria-label="Open menu"
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <span className="text-sm font-semibold text-white">Portal</span>
+      </div>
       {open && (
         <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />
       )}
@@ -111,6 +114,8 @@ export function Sidebar({ projects }: { projects: SidebarProject[] }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+              aria-label="Search projects"
+              type="search"
               placeholder="Search projects"
               className="w-full rounded-md border border-side-line bg-side-2 py-1.5 pr-8 pl-8 text-sm text-white outline-none placeholder:text-side-muted focus:border-accent"
             />
@@ -128,7 +133,7 @@ export function Sidebar({ projects }: { projects: SidebarProject[] }) {
                 key={href}
                 href={href}
                 className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors ${
-                  active ? "bg-side-2 text-white" : "hover:bg-side-2/60 hover:text-white"
+                  active ? "bg-side-2 text-white shadow-[inset_0_0_0_1px_var(--color-side-line)]" : "hover:bg-side-2 hover:text-white"
                 }`}
               >
                 <Icon />
@@ -151,7 +156,7 @@ export function Sidebar({ projects }: { projects: SidebarProject[] }) {
                 <Link
                   href={href}
                   className={`group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors ${
-                    active ? "bg-side-2 text-white" : "hover:bg-side-2/60 hover:text-white"
+                    active ? "bg-side-2 text-white shadow-[inset_0_0_0_1px_var(--color-side-line)]" : "hover:bg-side-2 hover:text-white"
                   }`}
                 >
                   <span
@@ -168,7 +173,7 @@ export function Sidebar({ projects }: { projects: SidebarProject[] }) {
         </ul>
 
         <form action={logout} className="border-t border-side-line px-3 py-3">
-          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-side-muted hover:bg-side-2/60 hover:text-white">
+          <button className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-side-muted transition-colors hover:bg-side-2 hover:text-white">
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3" />
             </svg>

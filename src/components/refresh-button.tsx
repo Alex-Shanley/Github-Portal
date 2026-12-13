@@ -9,7 +9,7 @@ export function RefreshButton() {
     <button
       onClick={() => start(() => refreshGitHub())}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 shadow-xs transition-colors hover:border-line-2 hover:text-ink disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 shadow-xs transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-60"
       title="GitHub data is cached for 10 minutes"
     >
       <svg

@@ -56,8 +56,10 @@ export function Gallery({
               <div className="checker aspect-[4/3] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={src(a)}
+                  src={`${src(a)}?w=480`}
                   alt=""
+                  width={480}
+                  height={360}
                   loading="lazy"
                   className="size-full object-contain"
                 />
@@ -72,7 +74,7 @@ export function Gallery({
       {assets.length > 12 && (
         <button
           onClick={() => setShowAll(!showAll)}
-          className="mt-3 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-line-2 hover:text-ink"
+          className="mt-3 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-ink hover:bg-ink hover:text-white"
         >
           {showAll ? "Show fewer" : `Show all ${assets.length} images`}
         </button>
@@ -102,7 +104,7 @@ export function Gallery({
                 <a
                   href={`${htmlUrl}/blob/${branch}/${current.path}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="rounded-md px-2 py-1 text-xs hover:bg-side-2 hover:text-white"
                 >
                   On GitHub
@@ -120,7 +122,7 @@ export function Gallery({
             </div>
             <div className="relative grid min-h-0 flex-1 place-items-center p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src(current)} alt={current.path} className="max-h-[78vh] max-w-full object-contain" />
+              <img src={`${src(current)}?w=1800`} alt={current.path} className="max-h-[78vh] max-w-full object-contain" />
               {assets.length > 1 && (
                 <>
                   <NavButton side="left" onClick={() => step(-1)} />

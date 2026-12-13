@@ -20,8 +20,16 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   }));
   return (
     <div className="flex min-h-screen">
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-80"
+      >
+        Skip to content
+      </a>
       <Sidebar projects={projects} />
-      <main className="min-w-0 flex-1">{children}</main>
+      <main id="content" className="min-w-0 flex-1">
+        {children}
+      </main>
     </div>
   );
 }

@@ -7,7 +7,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "Portal", template: "%s · Portal" },
-  description: "Alex's private project portal",
+  description: "Alex Shanley's private portal for GitHub projects, notes and prompt templates.",
   robots: { index: false, follow: false },
 };
 

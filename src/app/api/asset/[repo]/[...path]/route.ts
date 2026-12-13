@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { findRepo } from "@/lib/config";
 import { fetchRawFile } from "@/lib/github";
 import { checkApiKey, SESSION_COOKIE, verifySession } from "@/lib/session";
@@ -31,6 +32,20 @@ export async function GET(req: Request, ctx: RouteContext<"/api/asset/[repo]/[..
 
   const res = await fetchRawFile(repo, filePath);
   if (!res.ok || !res.body) return new Response("Not found", { status: res.status === 404 ? 404 : 502 });
+
+  // ?w=640 returns a resized WebP, so thumbnails stay light.
+  const w = Number(new URL(req.url).searchParams.get("w"));
+  if (w > 0 && w <= 2400 && !["svg", "gif", "ico"].includes(ext)) {
+    try {
+      const input = Buffer.from(await res.arrayBuffer());
+      const out = await sharp(input).rotate().resize({ width: Math.round(w), withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+      return new Response(new Uint8Array(out), {
+        headers: { "Content-Type": "image/webp", "Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff" },
+      });
+    } catch {
+      return new Response("Could not process image", { status: 422 });
+    }
+  }
   return new Response(res.body, {
     headers: {
       "Content-Type": type,

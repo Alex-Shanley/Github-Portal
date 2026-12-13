@@ -57,7 +57,7 @@ export function Preview({ homepage, screenshot, name }: { homepage: string | nul
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={screenshot!} alt={`${name} screenshot`} className="max-h-[560px] w-full bg-paper object-contain" />
+        <img src={`${screenshot}?w=1400`} width={1400} height={875} alt={`${name} screenshot`} className="max-h-[560px] w-full bg-paper object-contain" />
       )}
     </div>
   );

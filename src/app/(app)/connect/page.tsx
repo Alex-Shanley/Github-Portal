@@ -43,12 +43,14 @@ export default async function ConnectPage() {
           title="By pasting into a chat"
           body="For a Claude session that can fetch URLs, such as Claude Code, paste this into the chat with your key filled in."
           value={promptForClaude}
+          prose
         />
         <Step title="From a terminal" body="The same data as JSON." value={curl} />
 
         <section>
           <h2 className="text-sm font-semibold text-ink">Endpoints</h2>
-          <table className="mt-3 w-full overflow-hidden rounded-lg border border-line bg-card text-left text-sm">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-card">
+          <table className="w-full text-left text-sm">
             <tbody className="divide-y divide-line">
               {[
                 ["GET /api/claude", "Every project with status and notes, plus prompt titles"],
@@ -56,13 +58,14 @@ export default async function ConnectPage() {
                 ["GET /api/claude/prompts", "All prompt templates with full text"],
                 ["POST /api/mcp", "MCP server for Claude connectors"],
               ].map(([e, d]) => (
-                <tr key={e}>
-                  <td className="px-4 py-2.5 font-mono text-xs whitespace-nowrap text-ink">{e}</td>
-                  <td className="px-4 py-2.5 text-muted">{d}</td>
+                <tr key={e} className="flex flex-col gap-0.5 px-4 py-2.5 sm:table-row sm:p-0">
+                  <td className="font-mono text-xs whitespace-nowrap text-ink sm:px-4 sm:py-2.5">{e}</td>
+                  <td className="text-muted sm:px-4 sm:py-2.5">{d}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
           <p className="mt-3 text-xs text-muted">
             Send the key as <code className="font-mono">Authorization: Bearer</code>, an{" "}
             <code className="font-mono">x-api-key</code> header, or <code className="font-mono">?key=</code>.
@@ -73,13 +76,19 @@ export default async function ConnectPage() {
   );
 }
 
-function Step({ title, body, value }: { title: string; body: string; value: string }) {
+function Step({ title, body, value, prose }: { title: string; body: string; value: string; prose?: boolean }) {
   return (
     <section>
       <h2 className="text-sm font-semibold text-ink">{title}</h2>
       <p className="mt-1 max-w-prose text-sm text-muted">{body}</p>
       <div className="mt-3 flex items-start gap-2 rounded-lg border border-line bg-card p-3">
-        <code className="min-w-0 flex-1 font-mono text-[12.5px] leading-relaxed break-words text-ink-2">{value}</code>
+        <code
+          className={`min-w-0 flex-1 text-ink-2 ${
+            prose ? "font-sans text-sm leading-relaxed [overflow-wrap:anywhere]" : "block overflow-x-auto py-1.5 font-mono text-[12.5px] whitespace-pre"
+          }`}
+        >
+          {value}
+        </code>
         <CopyButton text={value} />
       </div>
     </section>

@@ -31,8 +31,8 @@ export function CopyButton({
   }
   const styles =
     variant === "primary"
-      ? "bg-accent text-white hover:bg-teal-700 border-transparent"
-      : "bg-card text-ink-2 border-line hover:border-line-2 hover:text-ink";
+      ? "bg-accent text-white hover:bg-teal-800 border-transparent"
+      : "bg-card text-ink-2 border-line hover:border-ink hover:bg-ink hover:text-white";
   return (
     <button
       type="button"

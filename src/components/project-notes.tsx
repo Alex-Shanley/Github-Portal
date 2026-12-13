@@ -77,7 +77,7 @@ export function ProjectNotes({
         <button
           onClick={save}
           disabled={!dirty || pending}
-          className="rounded-md bg-ink px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-ink px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
         >
           {pending ? "Saving…" : "Save"}
         </button>

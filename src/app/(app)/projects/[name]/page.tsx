@@ -52,23 +52,24 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
   return (
     <div>
       <PageHeader
-        title={
-          <span className="flex items-center gap-3">
-            {repo.name}
+        title={repo.name}
+        badges={
+          <>
             {repo.private && (
-              <span className="rounded border border-line px-1.5 py-0.5 text-xs font-normal text-muted">Private</span>
+              <span className="rounded border border-line px-1.5 py-0.5 text-xs text-muted">Private</span>
             )}
             {repo.archived && (
-              <span className="rounded border border-line px-1.5 py-0.5 text-xs font-normal text-muted">Archived</span>
+              <span className="rounded border border-line px-1.5 py-0.5 text-xs text-muted">Archived</span>
             )}
-          </span>
+          </>
         }
         subtitle={
           <>
             <p className="max-w-2xl text-[15px] text-ink-2">{repo.description || summarizeReadme(md) || "No description or README yet."}</p>
             <p className="mt-2 text-xs">
-              Updated {timeAgo(repo.pushedAt)} · created {formatDate(repo.createdAt)}
-              {repo.language ? ` · ${repo.language}` : ""}
+              {repo.pushedAt
+                ? `Updated ${timeAgo(repo.pushedAt)} · created ${formatDate(repo.createdAt)}${repo.language ? ` · ${repo.language}` : ""}`
+                : "Not synced from GitHub yet"}
             </p>
           </>
         }
@@ -79,8 +80,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
               <a
                 href={repo.homepage}
                 target="_blank"
-                rel="noreferrer"
-                className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-teal-700"
+                rel="noopener noreferrer"
+                className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-teal-800"
               >
                 Open live site
               </a>
@@ -90,13 +91,29 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
         }
       />
 
-      {repo.error && (
-        <div className="mx-6 mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 lg:mx-10">
-          Couldn&apos;t load this repository from GitHub ({repo.error}).
-        </div>
-      )}
-
       <div className="grid gap-8 px-6 py-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+        {repo.error ? (
+          <div className="min-w-0">
+            <div className="rounded-xl border border-line bg-card p-6">
+              <h2 className="font-medium text-ink">GitHub didn&apos;t share this repository</h2>
+              <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">
+                {repo.error.includes(" 404 ")
+                  ? "It may have been renamed or deleted, or the token can't see it."
+                  : "The token doesn't have access to it yet."}{" "}
+                Open your fine-grained token on GitHub, add {repo.name} under repository access, then press Refresh from
+                GitHub. Your status and notes still work in the meantime.
+              </p>
+              <a
+                href="https://github.com/settings/personal-access-tokens"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-block rounded-md bg-ink px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-black"
+              >
+                Open token settings
+              </a>
+            </div>
+          </div>
+        ) : (
         <div className="min-w-0 space-y-8">
           <Section title="Preview">
             <Preview
@@ -122,6 +139,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
           </Section>
 
         </div>
+        )}
 
         <aside className="space-y-8">
           <Section title="Status and notes">
@@ -132,6 +150,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
             />
           </Section>
 
+          {!repo.error && (
           <Section title="Tech stack">
             <div className="rounded-xl border border-line bg-card p-4">
               {languages.length > 0 && (
@@ -178,12 +197,15 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
             </div>
           </Section>
 
+          )}
+
+          {!repo.error && (
           <Section title="Recent commits">
             {commits.length ? (
               <ol className="divide-y divide-line rounded-xl border border-line bg-card">
                 {commits.map((c) => (
                   <li key={c.sha}>
-                    <a href={c.url} target="_blank" rel="noreferrer" className="block px-4 py-3 transition-colors hover:bg-paper">
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="block px-4 py-3 transition-colors hover:bg-paper">
                       <p className="line-clamp-2 text-sm text-ink">{c.message.split("\n")[0]}</p>
                       <p className="mt-1 text-xs text-muted">
                         <span className="font-mono">{c.sha.slice(0, 7)}</span> · {c.author} · {timeAgo(c.date)}
@@ -197,6 +219,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
             )}
           </Section>
 
+          )}
+
           <Section title="Links">
             <ul className="divide-y divide-line rounded-xl border border-line bg-card text-sm">
               {links.map((l) => (
@@ -204,7 +228,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[name
                   <a
                     href={l.href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="flex items-center justify-between px-4 py-2.5 text-ink-2 transition-colors hover:bg-paper hover:text-accent"
                   >
                     {l.label}

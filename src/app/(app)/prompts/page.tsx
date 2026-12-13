@@ -17,7 +17,7 @@ export default async function PromptsPage() {
     github_url: r.htmlUrl,
   }));
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex flex-col lg:h-screen">
       <PageHeader
         title="Prompt templates"
         subtitle={

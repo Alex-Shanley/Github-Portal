@@ -35,7 +35,7 @@ export function LoginForm({ next }: { next: string }) {
       )}
       <button
         disabled={pending}
-        className="w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700 disabled:opacity-60"
+        className="w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

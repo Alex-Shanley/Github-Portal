@@ -157,8 +157,10 @@ function rewriteAssetLinks(html: string, repo: RepoSummary): string {
     if (!/^(https?:|data:|\/)/i.test(next)) next = prefix + next.replace(/^\.\//, "");
     return a + next + b;
   });
+  // The page owns the only <h1>: shift README headings down one level.
+  out = out.replace(/<(\/?)h([1-5])(\b[^>]*)>/gi, (_m, slash, n, rest) => `<${slash}h${Number(n) + 1}${rest}>`);
   // Make links open in a new tab.
-  out = out.replace(/<a (?![^>]*target=)/gi, '<a target="_blank" rel="noreferrer" ');
+  out = out.replace(/<a (?![^>]*target=)/gi, '<a target="_blank" rel="noopener noreferrer" ');
   return out;
 }
 
@@ -242,7 +244,11 @@ export function summarizeReadme(md: string | null): string | null {
     .replace(/```[\s\S]*?```/g, "")
     .split(/\n\s*\n/);
   for (const raw of blocks) {
-    const b = raw.trim();
+    let b = raw.trim();
+    const lines = b.split(/\n/);
+    if (lines.length > 1 && lines[0].replace(/[*_#:]/g, "").trim().length < 30 && !/[.!?]$/.test(lines[0].trim())) {
+      b = lines.slice(1).join("\n").trim();
+    }
     if (!b || /^(#|!\[|\[!\[|<img|<p align|<div|\||>|- \[|\* \[|---)/i.test(b)) continue;
     const text = b
       .replace(/<[^>]+>/g, "")

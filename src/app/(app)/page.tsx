@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getProjectCards } from "@/lib/github";
 import { readStore } from "@/lib/store";
@@ -6,11 +7,12 @@ import { PageHeader } from "@/components/page-header";
 import { RefreshButton } from "@/components/refresh-button";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Projects" };
 
 export default async function Overview() {
   const [repos, store] = await Promise.all([getProjectCards(), readStore().catch(() => null)]);
   const errors = repos.filter((r) => r.error);
-  const sorted = [...repos].sort((a, b) => {
+  const sorted = [...repos.filter((r) => !r.error)].sort((a, b) => {
     const pa = store?.projects[a.name]?.pinned ? 1 : 0;
     const pb = store?.projects[b.name]?.pinned ? 1 : 0;
     if (pa !== pb) return pb - pa;
@@ -27,27 +29,20 @@ export default async function Overview() {
         actions={<RefreshButton />}
       />
       <div className="px-6 py-8 lg:px-10">
-        {errors.length > 0 && (
-          <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            {errors.length === repos.length
-              ? "Couldn't reach GitHub. Check that GITHUB_TOKEN is set in Vercel and hasn't expired."
-              : `${errors.length} ${errors.length === 1 ? "repository" : "repositories"} couldn't load (${errors
-                  .map((e) => e.name)
-                  .join(", ")}). Check the token has access to ${errors.length === 1 ? "it" : "them"}.`}
-          </div>
-        )}
         <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
           {sorted.map((r) => {
             const meta = store?.projects[r.name];
             return (
               <li key={r.name}>
                 <Link href={`/projects/${encodeURIComponent(r.name)}`} className="group block">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-line bg-card transition-[border-color,box-shadow] duration-200 group-hover:border-line-2 group-hover:shadow-[0_6px_20px_-10px_rgb(23_24_28/0.35)]">
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-line bg-line/50 transition-[border-color,box-shadow] duration-200 group-hover:border-line-2 group-hover:shadow-[0_6px_20px_-10px_rgb(23_24_28/0.35)]">
                     {r.thumbnail ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={r.thumbnail}
+                        src={`${r.thumbnail}?w=720`}
                         alt=""
+                        width={720}
+                        height={450}
                         loading="lazy"
                         className="size-full object-cover object-top"
                       />
@@ -67,7 +62,7 @@ export default async function Overview() {
                     />
                     <h2 className="truncate font-medium text-ink group-hover:text-accent">{r.name}</h2>
                     <span className="ml-auto shrink-0 text-xs text-muted" title={formatDate(r.pushedAt)}>
-                      {r.pushedAt ? timeAgo(r.pushedAt) : r.error ? "Couldn't load" : ""}
+                      {r.pushedAt ? timeAgo(r.pushedAt) : ""}
                     </span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">
@@ -84,25 +79,42 @@ export default async function Overview() {
             );
           })}
         </ul>
+
+        {errors.length > 0 && (
+          <section className="mt-12 max-w-3xl">
+            <h2 className="text-sm font-semibold text-ink">Waiting for access</h2>
+            <p className="mt-1 text-sm text-muted">
+              {errors.length === repos.length
+                ? "GitHub didn't answer for any project. Check that GITHUB_TOKEN is set in Vercel and hasn't expired."
+                : "GitHub refused these. Add them to the token's repository access, then refresh."}
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {errors.map((e) => (
+                <li key={e.name}>
+                  <Link
+                    href={`/projects/${encodeURIComponent(e.name)}`}
+                    className="inline-flex items-center gap-2 rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    <span className="size-1.5 rounded-full bg-amber-500" />
+                    {e.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );
 }
 
 function Placeholder({ name, language }: { name: string; language: string | null }) {
-  const initials = name
-    .replace(/[-_]+/g, " ")
-    .trim()
-    .split(/\s+|(?=[A-Z][a-z])/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
   return (
-    <div className="grid size-full place-items-center bg-[linear-gradient(135deg,#efede7,#e4e1d8)]">
-      <div className="text-center">
-        <span className="block text-4xl font-semibold tracking-tight text-ink/25">{initials}</span>
-        {language && <span className="mt-1 block text-xs text-muted">{language}</span>}
-      </div>
+    <div className="flex size-full flex-col justify-between bg-side p-5">
+      <span className="font-mono text-xs text-side-muted">{language ?? "No screenshots yet"}</span>
+      <span className="text-3xl leading-tight font-semibold tracking-tight break-words text-white/90">
+        {name.replace(/[-_]+/g, " ").trim()}
+      </span>
     </div>
   );
 }

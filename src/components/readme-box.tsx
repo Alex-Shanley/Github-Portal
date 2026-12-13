@@ -25,7 +25,7 @@ export function ReadmeBox({ html }: { html: string }) {
         >
           <button
             onClick={() => setExpanded(!expanded)}
-            className="rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors hover:border-line-2 hover:text-ink"
+            className="rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink-2 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors hover:border-ink hover:bg-ink hover:text-white"
           >
             {expanded ? "Collapse README" : "Show full README"}
           </button>
